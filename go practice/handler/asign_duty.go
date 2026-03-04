@@ -7,6 +7,7 @@ import (
 	"main/property"
 	"main/types"
 	"net/http"
+	"time"
 )
 
 func AssignDuty(responseWriter http.ResponseWriter, request *http.Request) {
@@ -34,4 +35,25 @@ func AssignDuty(responseWriter http.ResponseWriter, request *http.Request) {
 	header_manger.ResponseHeader(responseWriter)
 	json.NewEncoder(responseWriter).Encode(property.Sainik[assignDuty.SainikId])
 
+	go printAndRemoveDuty(property.Sainik[assignDuty.SainikId])
+
+}
+
+func printAndRemoveDuty(soldier types.Sainik) {
+	fmt.Println(soldier)
+
+	duty := soldier.Duty
+
+	if duty != nil {
+		startTime := duty.StartTime
+		endTime := duty.EndTime
+
+		dif := endTime.Sub(startTime)
+
+		time.Sleep(dif)
+
+		soldier.Duty = nil
+
+		fmt.Println(soldier)
+	}
 }
